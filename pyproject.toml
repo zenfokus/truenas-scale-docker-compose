@@ -1,0 +1,33 @@
+[project]
+name = "tdc"
+version = "0.1.0"
+description = "Deploy Docker Compose projects as native TrueNAS SCALE Apps, without the web UI or Ansible."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+authors = [{ name = "Mathias", email = "admin@zenfokus.com" }]
+keywords = ["truenas", "truenas-scale", "docker", "docker-compose"]
+
+# Intentionally zero runtime dependencies (stdlib only) - this runs directly
+# on a TrueNAS SCALE appliance, where installing extra packages is unwelcome.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/zenfokus/truenas-scale-docker-compose"
+Issues = "https://github.com/zenfokus/truenas-scale-docker-compose/issues"
+
+[project.scripts]
+tdc = "tdc.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tdc"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
