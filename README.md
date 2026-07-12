@@ -31,24 +31,37 @@ and `apt`, so `tdc` is **not** installed with a package manager. Instead it ship
 single self-contained executable - a Python [zipapp](https://docs.python.org/3/library/zipapp.html)
 (`tdc.pyz`) that runs on the NAS's stock `python3` with zero dependencies to install.
 
+Everything below runs **as root** on the NAS (`tdc` shells out to `midclt`, which needs
+root - the same way the Apps UI's own backend does).
+
+**1. Put `tdc` on a storage pool.** The SCALE root filesystem is read-only (you can't
+drop a binary in `/usr/bin`, and `/root` isn't guaranteed to survive OS upgrades), so
+install into a dataset on one of your pools - it's writable and persists across updates.
 Download the prebuilt `tdc.pyz` from the
 [latest release](https://github.com/zenfokus/truenas-scale-docker-compose/releases/latest)
-and copy that one file to the NAS - nothing to build:
+straight onto the NAS and drop the `.pyz` extension:
 
 ```console
-$ scp tdc.pyz root@your-nas:/root/bin/tdc     # anywhere on PATH is fine
+# mkdir -p /mnt/<pool>/bin
+# curl -L -o /mnt/<pool>/bin/tdc \
+    https://github.com/zenfokus/truenas-scale-docker-compose/releases/latest/download/tdc.pyz
+# chmod +x /mnt/<pool>/bin/tdc
 ```
 
-On the NAS, run it directly (it has a `python3` shebang, so `chmod +x` and call it by
-name) or via the interpreter:
+**2. Put that directory on `PATH`** so you can just type `tdc`:
 
 ```console
-# /root/bin/tdc --version        # if chmod +x and on PATH
-# python3 /root/bin/tdc up -d    # always works
+# echo 'export PATH="/mnt/<pool>/bin:$PATH"' >> ~/.bashrc
+# source ~/.bashrc
+# tdc --version        # -> tdc 0.1.0
 ```
 
-`tdc` must run **as root** on a TrueNAS SCALE host (it shells out to `midclt`, which
-requires root, the same way the Apps UI's own backend does).
+(If a fresh SSH login can't find `tdc`, add the same line to `~/.profile` too - some
+login shells read only that.)
+
+The file carries a `#!/usr/bin/env python3` shebang, so once it's executable you call it
+by name (`tdc up -d`). You can always fall back to the interpreter, which ignores both
+the exec bit and `PATH`: `python3 /mnt/<pool>/bin/tdc up -d`.
 
 ## Usage
 
