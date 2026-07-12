@@ -31,14 +31,12 @@ and `apt`, so `tdc` is **not** installed with a package manager. Instead it ship
 single self-contained executable - a Python [zipapp](https://docs.python.org/3/library/zipapp.html)
 (`tdc.pyz`) that runs on the NAS's stock `python3` with zero dependencies to install.
 
-Build `tdc.pyz` on any machine with Python 3.9+ (your workstation, CI - it doesn't
-have to be the NAS), then copy the one file over:
+Download the prebuilt `tdc.pyz` from the
+[latest release](https://github.com/zenfokus/truenas-scale-docker-compose/releases/latest)
+and copy that one file to the NAS - nothing to build:
 
 ```console
-$ git clone https://github.com/zenfokus/truenas-scale-docker-compose.git
-$ cd truenas-scale-docker-compose
-$ make pyz                                    # produces ./tdc.pyz
-$ scp tdc.pyz root@your-nas:/root/bin/tdc     # copy it to the NAS, anywhere on PATH
+$ scp tdc.pyz root@your-nas:/root/bin/tdc     # anywhere on PATH is fine
 ```
 
 On the NAS, run it directly (it has a `python3` shebang, so `chmod +x` and call it by
@@ -48,10 +46,6 @@ name) or via the interpreter:
 # /root/bin/tdc --version        # if chmod +x and on PATH
 # python3 /root/bin/tdc up -d    # always works
 ```
-
-Prebuilt `tdc.pyz` artifacts are also attached to each
-[GitHub release](https://github.com/zenfokus/truenas-scale-docker-compose/releases),
-so you can skip the build step and just download + copy the file.
 
 `tdc` must run **as root** on a TrueNAS SCALE host (it shells out to `midclt`, which
 requires root, the same way the Apps UI's own backend does).
@@ -100,6 +94,20 @@ it as a first-class Custom App.
 included file fresh each run, so edits to your compose file are picked up). It does
 **not** pull new images by default - matching `docker compose up`. Use `tdc update`
 to pull the latest images and restart.
+
+## Development
+
+Releases build `tdc.pyz` automatically (see `.github/workflows/release.yml`) and attach
+it to the GitHub release, so you normally never build by hand. To produce it locally -
+on any machine with Python 3.9+, it does **not** have to be the NAS:
+
+```console
+$ make pyz     # or, without make:
+$ python3 -m zipapp src -m "tdc.cli:main" -p "/usr/bin/env python3" -o tdc.pyz
+```
+
+Run the tests and linter with `make test` / `make lint` (or `pytest` / `ruff check src/
+tests/` directly).
 
 ## Related
 
