@@ -1,0 +1,30 @@
+name: Release
+
+# Build the self-contained tdc.pyz and attach it to the GitHub release whenever
+# a version tag is pushed (e.g. `git tag v0.1.0 && git push --tags`).
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build tdc.pyz
+        run: make pyz
+
+      - name: Attach tdc.pyz to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: tdc.pyz
+          generate_release_notes: true

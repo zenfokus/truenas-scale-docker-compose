@@ -1,6 +1,6 @@
 [project]
 name = "tdc"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Deploy Docker Compose projects as native TrueNAS SCALE Apps, without the web UI or Ansible."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -22,6 +22,11 @@ tdc = "tdc.cli:main"
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+# Single source of truth for the version: __version__ in src/tdc/__init__.py.
+# (The other place a version lives is the git release tag; keep them in sync.)
+[tool.hatch.version]
+path = "src/tdc/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/tdc"]

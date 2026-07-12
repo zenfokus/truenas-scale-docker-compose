@@ -1,7 +1,9 @@
 __pycache__/
 *.pyc
+*.pyz
 .venv/
 *.egg-info/
 build/
 dist/
 .pytest_cache/
+tests/
